@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   PlanId,
   pricingConfig,
@@ -10,7 +11,13 @@ import {
 
 type FieldErrors = Partial<
   Record<
-    "name" | "email" | "phone" | "address" | "preferredDate" | "timeWindow",
+    | "name"
+    | "email"
+    | "phone"
+    | "address"
+    | "preferredDate"
+    | "timeWindow"
+    | "terms",
     string
   >
 >;
@@ -39,6 +46,7 @@ function isValidPhone(value: string) {
 
 export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId }) {
   const [plan, setPlan] = useState<PlanId>(defaultPlan);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [status, setStatus] = useState<Status>({ type: "idle" });
   const [errors, setErrors] = useState<FieldErrors>({});
   const minDate = useMemo(() => todayLocalISO(), []);
@@ -62,6 +70,10 @@ export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId 
       else if (preferredDate < minDate)
         next.preferredDate = "Choose today or a future date.";
       if (!timeWindow) next.timeWindow = "Pick a time window.";
+    }
+
+    if (form.get("terms") !== "on") {
+      next.terms = "Agree to the Terms of Service to continue.";
     }
 
     return next;
@@ -269,17 +281,58 @@ export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId 
           {serviceConfig.minLeadHours} hours. Times in{" "}
           {serviceConfig.timezoneLabel}.
         </p>
-        <p className="mt-2 text-xs">
-          By continuing you agree to the{" "}
-          <a href="/terms" className="text-accent hover:text-accent-deep">
-            terms
-          </a>{" "}
-          and{" "}
-          <a href="/privacy" className="text-accent hover:text-accent-deep">
-            privacy policy
-          </a>
-          .
-        </p>
+        <div className="mt-5">
+          <label
+            htmlFor="terms"
+            className={`flex cursor-pointer items-start gap-3 rounded-sm border px-3 py-3 text-base leading-snug text-ink ${
+              errors.terms ? "border-red-500 bg-red-50/60" : "border-line bg-snow"
+            }`}
+          >
+            <input
+              id="terms"
+              name="terms"
+              type="checkbox"
+              checked={termsAccepted}
+              onChange={(e) => {
+                setTermsAccepted(e.target.checked);
+                if (e.target.checked) {
+                  setErrors((prev) => {
+                    const next = { ...prev };
+                    delete next.terms;
+                    return next;
+                  });
+                }
+              }}
+              className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]"
+            />
+            <span>
+              I agree to the{" "}
+              <Link
+                href="/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-accent underline-offset-2 hover:text-accent-deep hover:underline"
+              >
+                Terms of Service
+              </Link>
+              . See also our{" "}
+              <Link
+                href="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-accent underline-offset-2 hover:text-accent-deep hover:underline"
+              >
+                Privacy Policy
+              </Link>
+              .
+            </span>
+          </label>
+          {errors.terms ? (
+            <p className="mt-2 text-sm text-red-700" role="alert">
+              {errors.terms}
+            </p>
+          ) : null}
+        </div>
       </div>
 
       <button
