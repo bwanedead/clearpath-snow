@@ -78,7 +78,7 @@ export default function ServicesPage() {
           <p className="mt-4 text-sm text-ink-soft">{pricingConfig.oneOff.note}</p>
           <Link
             href="/book"
-            className="mt-6 inline-block bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-deep"
+            className="mt-6 inline-flex min-h-12 w-full items-center justify-center bg-accent px-5 py-3.5 text-base font-medium text-white hover:bg-accent-deep sm:w-auto sm:min-h-11 sm:px-4 sm:py-2.5 sm:text-sm"
           >
             Book one-time
           </Link>
@@ -103,7 +103,7 @@ export default function ServicesPage() {
           </p>
           <Link
             href="/book?plan=season_sub"
-            className="mt-6 inline-block bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-deep"
+            className="mt-6 inline-flex min-h-12 w-full items-center justify-center bg-accent px-5 py-3.5 text-base font-medium text-white hover:bg-accent-deep sm:w-auto sm:min-h-11 sm:px-4 sm:py-2.5 sm:text-sm"
           >
             Subscribe
           </Link>

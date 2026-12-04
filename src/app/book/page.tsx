@@ -35,15 +35,15 @@ async function BookContent({ searchParams }: Props) {
 
 export default function BookPage(props: Props) {
   return (
-    <div className="bg-gradient-to-b from-mist/70 to-snow pt-24">
-      <div className="mx-auto max-w-3xl px-5 pb-20 md:px-8">
+    <div className="bg-gradient-to-b from-mist/70 to-snow pt-24 sm:pt-28">
+      <div className="mx-auto max-w-3xl px-4 pb-20 sm:px-5 md:px-8">
         <p className="text-sm font-medium uppercase tracking-[0.14em] text-ink-soft">
           Booking
         </p>
-        <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl text-ink md:text-5xl">
+        <h1 className="mt-3 break-words font-[family-name:var(--font-display)] text-[2rem] leading-tight text-ink sm:text-4xl md:text-5xl">
           Schedule a clear
         </h1>
-        <p className="mt-4 text-lg text-ink-soft">
+        <p className="mt-4 text-base leading-relaxed text-ink-soft sm:text-lg">
           Fill in the details, then continue to Stripe Checkout. Nothing is
           charged until you confirm there. Without Stripe keys, the form still
           completes into a demo confirmation so you can walk the full path.

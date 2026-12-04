@@ -133,7 +133,7 @@ export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId 
     <form
       onSubmit={onSubmit}
       noValidate
-      className="space-y-8 rounded-sm border border-line bg-surface p-5 shadow-[0_1px_0_rgba(28,40,52,0.04)] sm:p-6 md:p-8"
+      className="space-y-8 rounded-sm border border-line bg-surface p-4 shadow-[0_1px_0_rgba(28,40,52,0.04)] sm:p-6 md:p-8"
     >
       <fieldset>
         <legend className="font-[family-name:var(--font-display)] text-xl text-ink">
@@ -142,7 +142,7 @@ export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId 
         <p className="mt-2 text-sm text-ink-soft">
           {pricingConfig.placeholderNotice}
         </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="mt-4 grid gap-3">
           <PlanOption
             active={plan === "one_off"}
             onSelect={() => setPlan("one_off")}
@@ -228,7 +228,7 @@ export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId 
                 id="timeWindow"
                 name="timeWindow"
                 required
-                className={`w-full border bg-snow px-3 py-2.5 text-ink outline-none focus:border-accent ${
+                className={`min-h-12 w-full border bg-snow px-3 py-3 text-base text-ink outline-none focus:border-accent ${
                   errors.timeWindow ? "border-red-500" : "border-line"
                 }`}
                 defaultValue=""
@@ -256,7 +256,7 @@ export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId 
             id="notes"
             name="notes"
             rows={4}
-            className="w-full border border-line bg-snow px-3 py-2.5 text-ink outline-none focus:border-accent"
+            className="w-full border border-line bg-snow px-3 py-3 text-base text-ink outline-none focus:border-accent"
             placeholder="Front walk + steps + small deck. Side gate code 1234. Dog in backyard."
           />
         </div>
@@ -285,7 +285,7 @@ export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId 
       <button
         type="submit"
         disabled={status.type === "loading"}
-        className="w-full bg-accent px-5 py-3.5 text-sm font-medium text-white transition-colors hover:bg-accent-deep disabled:opacity-60 sm:w-auto"
+        className="inline-flex min-h-12 w-full items-center justify-center bg-accent px-5 py-3.5 text-base font-medium text-white transition-colors hover:bg-accent-deep disabled:opacity-60 sm:min-h-11 sm:w-auto sm:text-sm"
       >
         {status.type === "loading"
           ? "Starting checkout…"
@@ -320,7 +320,7 @@ function PlanOption({
 }) {
   return (
     <label
-      className={`cursor-pointer border p-4 transition-colors ${
+      className={`block min-h-[5.5rem] cursor-pointer border p-4 transition-colors sm:p-5 ${
         active ? "border-accent bg-mist/50" : "border-line hover:border-ice"
       }`}
     >
@@ -332,9 +332,11 @@ function PlanOption({
         onChange={onSelect}
         className="sr-only"
       />
-      <span className="block text-sm font-medium text-ink">{title}</span>
+      <span className="block text-base font-medium text-ink">{title}</span>
       <span className="mt-1 block text-2xl text-ink">{price}</span>
-      <span className="mt-2 block text-sm text-ink-soft">{body}</span>
+      <span className="mt-2 block text-sm leading-relaxed text-ink-soft">
+        {body}
+      </span>
     </label>
   );
 }
@@ -373,7 +375,7 @@ function Field({
         autoComplete={autoComplete}
         min={min}
         aria-invalid={Boolean(error)}
-        className={`w-full border bg-snow px-3 py-2.5 text-ink outline-none focus:border-accent ${
+        className={`min-h-12 w-full border bg-snow px-3 py-3 text-base text-ink outline-none focus:border-accent ${
           error ? "border-red-500" : "border-line"
         }`}
       />

@@ -30,26 +30,26 @@ export default function HomePage() {
           aria-hidden
         />
 
-        <div className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-end px-5 pb-16 pt-28 md:justify-center md:px-8 md:pb-24 md:pt-20">
-          <p className="animate-fade-up font-[family-name:var(--font-display)] text-5xl leading-none tracking-tight text-white sm:text-6xl md:text-7xl lg:text-8xl">
+        <div className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-end px-4 pb-14 pt-24 sm:px-5 sm:pb-16 sm:pt-28 md:justify-center md:px-8 md:pb-24 md:pt-20">
+          <p className="animate-fade-up max-w-full break-words font-[family-name:var(--font-display)] text-[2.75rem] leading-none tracking-tight text-white sm:text-6xl md:text-7xl lg:text-8xl">
             {siteConfig.brandName}
           </p>
-          <h1 className="animate-fade-up-delay mt-5 max-w-xl text-2xl font-medium leading-snug text-white sm:text-3xl md:text-4xl">
-            Walkable paths. Careful shovel work.
+          <h1 className="animate-fade-up-delay mt-4 max-w-xl text-[1.375rem] font-medium leading-snug text-white sm:mt-5 sm:text-3xl md:text-4xl">
+            Walkable paths after every storm.
           </h1>
-          <p className="animate-fade-up-delay-2 mt-4 max-w-md text-base leading-relaxed text-white/85 md:text-lg">
-            {siteConfig.tagline}
+          <p className="animate-fade-up-delay-2 mt-3 max-w-md text-base leading-relaxed text-white/85 sm:mt-4 md:text-lg">
+            Solo shovel clearing for decks, walks, and steps.
           </p>
-          <div className="animate-fade-up-delay-2 mt-8 flex w-full max-w-md flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap">
+          <div className="animate-fade-up-delay-2 mt-7 flex w-full max-w-sm flex-col gap-3 sm:mt-8 sm:max-w-none sm:flex-row sm:flex-wrap">
             <Link
               href="/book"
-              className="inline-flex min-h-12 items-center justify-center bg-white px-6 py-3.5 text-base font-medium text-ink transition-colors hover:bg-mist sm:min-h-11 sm:px-5 sm:py-3 sm:text-sm"
+              className="inline-flex min-h-12 w-full items-center justify-center bg-white px-6 py-3.5 text-base font-medium text-ink transition-colors hover:bg-mist sm:w-auto sm:min-h-11 sm:px-5 sm:py-3 sm:text-sm"
             >
               Book now
             </Link>
             <Link
               href="/services"
-              className="inline-flex min-h-12 items-center justify-center border border-white/45 px-6 py-3.5 text-base font-medium text-white transition-colors hover:bg-white/10 sm:min-h-11 sm:px-5 sm:py-3 sm:text-sm"
+              className="inline-flex min-h-12 w-full items-center justify-center border border-white/45 px-6 py-3.5 text-base font-medium text-white transition-colors hover:bg-white/10 sm:w-auto sm:min-h-11 sm:px-5 sm:py-3 sm:text-sm"
             >
               What we offer
             </Link>

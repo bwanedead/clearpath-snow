@@ -16,18 +16,20 @@ const links = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const onHero = pathname === "/";
+  const onHero = pathname === "/" && !open;
 
   return (
     <header
-      className={`absolute inset-x-0 top-0 z-40 ${
-        onHero ? "text-white" : "text-ink"
+      className={`fixed inset-x-0 top-0 z-40 ${
+        onHero
+          ? "border-b border-white/10 bg-[rgba(20,32,44,0.55)] text-white backdrop-blur-md"
+          : "border-b border-line/80 bg-snow/95 text-ink backdrop-blur-md"
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 md:px-8">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:gap-4 sm:px-5 sm:py-4 md:px-8">
         <Link
           href="/"
-          className="font-[family-name:var(--font-display)] text-xl tracking-tight md:text-2xl"
+          className="min-w-0 truncate font-[family-name:var(--font-display)] text-xl tracking-tight sm:text-2xl"
           onClick={() => setOpen(false)}
         >
           {siteConfig.brandName}
@@ -49,7 +51,7 @@ export function SiteHeader() {
           ))}
           <Link
             href="/book"
-            className={`rounded-sm px-4 py-2 text-sm font-medium transition-colors ${
+            className={`inline-flex min-h-10 items-center rounded-sm px-4 py-2 text-sm font-medium transition-colors ${
               onHero
                 ? "bg-white text-ink hover:bg-mist"
                 : "bg-accent text-white hover:bg-accent-deep"
@@ -59,36 +61,49 @@ export function SiteHeader() {
           </Link>
         </nav>
 
-        <button
-          type="button"
-          className="inline-flex h-10 w-10 items-center justify-center lg:hidden"
-          aria-expanded={open}
-          aria-label="Menu"
-          onClick={() => setOpen((v) => !v)}
-        >
-          <span className="sr-only">Menu</span>
-          <span className="flex w-5 flex-col gap-1.5">
-            <span
-              className={`block h-px w-full ${onHero && !open ? "bg-white" : "bg-ink"}`}
-            />
-            <span
-              className={`block h-px w-full ${onHero && !open ? "bg-white" : "bg-ink"}`}
-            />
-            <span
-              className={`block h-px w-4 ${onHero && !open ? "bg-white" : "bg-ink"}`}
-            />
-          </span>
-        </button>
+        <div className="flex shrink-0 items-center gap-2 lg:hidden">
+          <Link
+            href="/book"
+            className={`inline-flex min-h-11 min-w-[6.5rem] items-center justify-center px-3.5 text-sm font-medium transition-colors ${
+              onHero
+                ? "bg-white text-ink hover:bg-mist"
+                : "bg-accent text-white hover:bg-accent-deep"
+            }`}
+            onClick={() => setOpen(false)}
+          >
+            Book now
+          </Link>
+          <button
+            type="button"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center"
+            aria-expanded={open}
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span className="sr-only">Menu</span>
+            <span className="flex w-5 flex-col gap-1.5">
+              <span
+                className={`block h-0.5 w-full ${onHero ? "bg-white" : "bg-ink"}`}
+              />
+              <span
+                className={`block h-0.5 w-full ${onHero ? "bg-white" : "bg-ink"}`}
+              />
+              <span
+                className={`block h-0.5 w-4 ${onHero ? "bg-white" : "bg-ink"}`}
+              />
+            </span>
+          </button>
+        </div>
       </div>
 
       {open ? (
         <div className="border-t border-line bg-snow text-ink lg:hidden">
-          <nav className="mx-auto flex max-w-6xl flex-col gap-1 px-5 py-4">
+          <nav className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 sm:px-5">
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="py-2.5 text-base"
+                className="inline-flex min-h-12 items-center py-2 text-base"
                 onClick={() => setOpen(false)}
               >
                 {link.label}
