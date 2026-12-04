@@ -40,18 +40,18 @@ export default function HomePage() {
           <p className="animate-fade-up-delay-2 mt-4 max-w-md text-base leading-relaxed text-white/85 md:text-lg">
             {siteConfig.tagline}
           </p>
-          <div className="animate-fade-up-delay-2 mt-8 flex flex-wrap gap-3">
+          <div className="animate-fade-up-delay-2 mt-8 flex w-full max-w-md flex-col gap-3 sm:max-w-none sm:flex-row sm:flex-wrap">
             <Link
               href="/book"
-              className="bg-white px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-mist"
+              className="inline-flex min-h-12 items-center justify-center bg-white px-6 py-3.5 text-base font-medium text-ink transition-colors hover:bg-mist sm:min-h-11 sm:px-5 sm:py-3 sm:text-sm"
             >
-              Book a clear
+              Book now
             </Link>
             <Link
               href="/services"
-              className="border border-white/45 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-white/10"
+              className="inline-flex min-h-12 items-center justify-center border border-white/45 px-6 py-3.5 text-base font-medium text-white transition-colors hover:bg-white/10 sm:min-h-11 sm:px-5 sm:py-3 sm:text-sm"
             >
-              Services & pricing
+              What we offer
             </Link>
           </div>
         </div>

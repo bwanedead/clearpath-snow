@@ -55,7 +55,7 @@ export function SiteHeader() {
                 : "bg-accent text-white hover:bg-accent-deep"
             }`}
           >
-            Book a clear
+            Book now
           </Link>
         </nav>
 
@@ -96,10 +96,10 @@ export function SiteHeader() {
             ))}
             <Link
               href="/book"
-              className="mt-2 bg-accent px-4 py-3 text-center text-sm font-medium text-white"
+              className="mt-2 inline-flex min-h-12 items-center justify-center bg-accent px-4 py-3 text-center text-base font-medium text-white"
               onClick={() => setOpen(false)}
             >
-              Book a clear
+              Book now
             </Link>
           </nav>
         </div>
