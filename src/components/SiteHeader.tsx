@@ -8,6 +8,7 @@ import { siteConfig } from "@/lib/config";
 const links = [
   { href: "/services", label: "Services" },
   { href: "/how-it-works", label: "How it works" },
+  { href: "/faq", label: "FAQ" },
   { href: "/book", label: "Book" },
   { href: "/contact", label: "Contact" },
 ];
@@ -23,7 +24,7 @@ export function SiteHeader() {
         onHero ? "text-white" : "text-ink"
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 md:px-8">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 md:px-8">
         <Link
           href="/"
           className="font-[family-name:var(--font-display)] text-xl tracking-tight md:text-2xl"
@@ -32,13 +33,15 @@ export function SiteHeader() {
           {siteConfig.brandName}
         </Link>
 
-        <nav className="hidden items-center gap-8 text-sm md:flex">
+        <nav className="hidden items-center gap-6 text-sm lg:flex lg:gap-8">
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               className={`transition-opacity hover:opacity-70 ${
-                pathname === link.href ? "opacity-100" : "opacity-85"
+                pathname === link.href || pathname.startsWith(`${link.href}/`)
+                  ? "opacity-100"
+                  : "opacity-85"
               }`}
             >
               {link.label}
@@ -58,7 +61,7 @@ export function SiteHeader() {
 
         <button
           type="button"
-          className="inline-flex h-10 w-10 items-center justify-center md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center lg:hidden"
           aria-expanded={open}
           aria-label="Menu"
           onClick={() => setOpen((v) => !v)}
@@ -79,13 +82,13 @@ export function SiteHeader() {
       </div>
 
       {open ? (
-        <div className="border-t border-line bg-snow text-ink md:hidden">
+        <div className="border-t border-line bg-snow text-ink lg:hidden">
           <nav className="mx-auto flex max-w-6xl flex-col gap-1 px-5 py-4">
             {links.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="py-2 text-base"
+                className="py-2.5 text-base"
                 onClick={() => setOpen(false)}
               >
                 {link.label}

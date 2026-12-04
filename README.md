@@ -1,6 +1,6 @@
 # Clearpath — snow removal by Ryan Betts
 
-Solo shovel snow clearing site: marketing pages, booking/subscription UI, and Stripe Checkout.
+Solo shovel snow clearing site: marketing pages, booking/subscription UI, Stripe Checkout, contact intake, FAQ, and legal placeholders.
 
 Temporary brand name **Clearpath** — rename in `src/lib/config.ts` when you lock the final name.
 
@@ -25,13 +25,27 @@ npm run build   # production build
 npm start       # serve production build
 ```
 
+## Pages
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Marketing home |
+| `/services` | Scope + pricing |
+| `/how-it-works` | Booking process |
+| `/faq` | FAQ |
+| `/book` | One-time + subscription booking |
+| `/book/success` | Confirmation (Stripe or demo) |
+| `/contact` | Contact form |
+| `/privacy` · `/terms` | Legal placeholders |
+| `/sitemap.xml` · `/robots.txt` | SEO basics |
+
 ## Environment
 
 Copy `.env.example` → `.env.local`. Placeholders only — never commit live secrets.
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Canonical site URL for Checkout redirects |
+| `NEXT_PUBLIC_SITE_URL` | Canonical site URL for Checkout redirects + sitemap |
 | `CONTACT_EMAIL` | Public contact + form destination |
 | `CONTACT_PHONE` | Optional phone on contact page |
 | `STRIPE_SECRET_KEY` | Stripe secret (test key for local) |
@@ -39,30 +53,24 @@ Copy `.env.example` → `.env.local`. Placeholders only — never commit live se
 | `STRIPE_PRICE_SUBSCRIPTION` | Optional Dashboard price ID for season sub |
 | `RESEND_API_KEY` / `CONTACT_FROM_EMAIL` | Optional email send for contact form |
 
-Without Stripe keys, `/api/checkout` validates the booking form and returns a clear demo stub (no charge). Without Resend, contact messages are logged server-side with a TODO-style response.
+### Demo mode
 
-## What’s implemented
+- **No Stripe keys:** booking validates, then redirects to `/book/success?demo=1` so the flow completes.
+- **No Resend keys:** contact form succeeds with a clear demo message; payload is logged server-side.
 
-- Home, Services & pricing, How it works, Contact, Book (+ success)
-- Service scope, honest positioning, placeholder pricing
-- Service-area / schedule constraints in `src/lib/config.ts`
-- Stripe Checkout session creation (payment + subscription modes)
-- Contact API with Resend path or stub
+## What’s left for go-live
 
-## What’s stubbed / left for go-live
-
-- **Business name** — Clearpath is temporary
-- **Service city / exact area** — edit `serviceConfig` in `src/lib/config.ts`
-- **Real pricing** — edit `pricingConfig` (and Stripe Prices if you use Price IDs)
-- **Stripe live keys** + webhook fulfillment (email Ryan, calendar hold, etc.)
-- **Email provider** — Resend (or swap provider) for reliable contact delivery
-- **Domain + hosting** (Vercel is a natural fit)
-- **Facebook / Meta ads** creative and pixel once the domain is live
-- Optional: address geofencing, calendar sync, customer portal for subscriptions
+- Final business name (Clearpath is temporary)
+- Exact service city / area copy in `serviceConfig`
+- Real pricing amounts (and Stripe Prices if using Price IDs)
+- Stripe live keys + webhook fulfillment
+- Resend (or other) email for contact
+- Domain + hosting
+- Facebook / Meta ads once the domain is live
 
 ## Key files
 
-- `src/lib/config.ts` — brand, area, scope, pricing
-- `src/app/api/checkout/route.ts` — Stripe Checkout
+- `src/lib/config.ts` — brand, area, scope, pricing, FAQ
+- `src/app/api/checkout/route.ts` — Stripe Checkout + demo redirect
 - `src/app/api/contact/route.ts` — contact intake
 - `src/components/BookingForm.tsx` — booking UI

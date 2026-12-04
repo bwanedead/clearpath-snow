@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import {
+  bookingSteps,
+  faqItems,
   pricingConfig,
   scopeConfig,
   serviceConfig,
@@ -56,14 +58,13 @@ export default function HomePage() {
       </section>
 
       <section className="border-b border-line bg-snow">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-2 md:px-8 md:py-24">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-2 md:gap-16 md:px-8 md:py-24">
           <div>
             <h2 className="font-[family-name:var(--font-display)] text-3xl text-ink md:text-4xl">
               What gets shoveled
             </h2>
             <p className="mt-3 max-w-md text-ink-soft">
-              Anything a person with a shovel can do well — residential and
-              careful, not a plow route.
+              {scopeConfig.includedDetail}
             </p>
           </div>
           <ul className="space-y-3 text-ink">
@@ -86,7 +87,7 @@ export default function HomePage() {
           </h2>
           <p className="mt-3 max-w-xl text-ink-soft">
             One visit when you need it, or a season subscription for priority
-            after storms.
+            after storms. {pricingConfig.placeholderNotice}
           </p>
           <div className="mt-10 grid gap-8 md:grid-cols-2">
             <div className="border-t-2 border-accent pt-6">
@@ -95,6 +96,9 @@ export default function HomePage() {
               </p>
               <p className="mt-2 font-[family-name:var(--font-display)] text-4xl text-ink">
                 from {pricingConfig.oneOff.displayFrom}
+              </p>
+              <p className="mt-1 text-sm text-ink-soft">
+                {pricingConfig.oneOff.displayRange}
               </p>
               <p className="mt-3 text-ink-soft">
                 {pricingConfig.oneOff.description}
@@ -128,6 +132,38 @@ export default function HomePage() {
       </section>
 
       <section className="border-y border-line bg-surface">
+        <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20">
+          <h2 className="font-[family-name:var(--font-display)] text-3xl text-ink">
+            How booking works
+          </h2>
+          <p className="mt-3 max-w-xl text-ink-soft">
+            Online from start to finish — no flyer mystery, no cash at the door.
+          </p>
+          <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {bookingSteps.map((step, i) => (
+              <li key={step.title}>
+                <p className="font-[family-name:var(--font-display)] text-2xl text-glacier">
+                  {String(i + 1).padStart(2, "0")}
+                </p>
+                <h3 className="mt-2 text-lg font-medium text-ink">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                  {step.body}
+                </p>
+              </li>
+            ))}
+          </ol>
+          <Link
+            href="/how-it-works"
+            className="mt-10 inline-block text-sm font-medium text-accent hover:text-accent-deep"
+          >
+            Full process →
+          </Link>
+        </div>
+      </section>
+
+      <section className="bg-snow">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-[1.2fr_1fr] md:px-8 md:py-20">
           <div>
             <h2 className="font-[family-name:var(--font-display)] text-3xl text-ink">
@@ -135,6 +171,9 @@ export default function HomePage() {
             </h2>
             <p className="mt-4 max-w-lg text-lg leading-relaxed text-ink-soft">
               {scopeConfig.honesty}
+            </p>
+            <p className="mt-4 max-w-lg text-ink-soft">
+              {serviceConfig.areaSummary}
             </p>
           </div>
           <div>
@@ -150,6 +189,37 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="border-t border-line bg-mist/40">
+        <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-20">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <h2 className="font-[family-name:var(--font-display)] text-3xl text-ink">
+                Quick answers
+              </h2>
+              <p className="mt-2 text-ink-soft">
+                A few of the questions cold traffic asks first.
+              </p>
+            </div>
+            <Link
+              href="/faq"
+              className="text-sm font-medium text-accent hover:text-accent-deep"
+            >
+              All FAQs →
+            </Link>
+          </div>
+          <div className="mt-8 grid gap-6 md:grid-cols-3">
+            {faqItems.slice(0, 3).map((item) => (
+              <div key={item.q} className="border-t border-line pt-4">
+                <h3 className="font-medium text-ink">{item.q}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                  {item.a}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="bg-snow">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-16 md:flex-row md:items-end md:justify-between md:px-8 md:py-20">
           <div>
@@ -161,12 +231,20 @@ export default function HomePage() {
               Questions welcome before you pay.
             </p>
           </div>
-          <Link
-            href="/book"
-            className="bg-accent px-6 py-3.5 text-center text-sm font-medium text-white transition-colors hover:bg-accent-deep"
-          >
-            Book with {siteConfig.ownerName.split(" ")[0]}
-          </Link>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/book"
+              className="bg-accent px-6 py-3.5 text-center text-sm font-medium text-white transition-colors hover:bg-accent-deep"
+            >
+              Book with {siteConfig.ownerName.split(" ")[0]}
+            </Link>
+            <Link
+              href="/contact"
+              className="border border-line px-6 py-3.5 text-center text-sm font-medium text-ink hover:bg-mist"
+            >
+              Contact first
+            </Link>
+          </div>
         </div>
       </section>
     </>

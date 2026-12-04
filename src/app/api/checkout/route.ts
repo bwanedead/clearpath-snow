@@ -1,9 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  PlanId,
-  pricingConfig,
-  siteConfig,
-} from "@/lib/config";
+import { PlanId, pricingConfig, siteConfig } from "@/lib/config";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
 
 type Body = {
@@ -16,6 +12,10 @@ type Body = {
   timeWindow?: string;
   notes?: string;
 };
+
+function isValidEmail(value: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
 
 export async function POST(req: NextRequest) {
   let body: Body;
@@ -34,12 +34,41 @@ export async function POST(req: NextRequest) {
   const email = String(body.email || "").trim();
   const phone = String(body.phone || "").trim();
   const address = String(body.address || "").trim();
+  const preferredDate = String(body.preferredDate || "").trim();
+  const timeWindow = String(body.timeWindow || "").trim();
+  const notes = String(body.notes || "").trim().slice(0, 500);
 
-  if (!name || !email || !phone || !address) {
+  if (!name || name.length < 2) {
+    return NextResponse.json({ error: "Enter your full name." }, { status: 400 });
+  }
+  if (!isValidEmail(email)) {
+    return NextResponse.json({ error: "Enter a valid email." }, { status: 400 });
+  }
+  if (phone.replace(/\D/g, "").length < 10) {
     return NextResponse.json(
-      { error: "Name, email, phone, and address are required." },
+      { error: "Enter a phone with at least 10 digits." },
       { status: 400 },
     );
+  }
+  if (!address || address.length < 5) {
+    return NextResponse.json(
+      { error: "Enter the full service address." },
+      { status: 400 },
+    );
+  }
+  if (plan === "one_off") {
+    if (!preferredDate) {
+      return NextResponse.json(
+        { error: "Pick a preferred date for one-time clears." },
+        { status: 400 },
+      );
+    }
+    if (!timeWindow) {
+      return NextResponse.json(
+        { error: "Pick a time window for one-time clears." },
+        { status: 400 },
+      );
+    }
   }
 
   const metadata = {
@@ -47,17 +76,29 @@ export async function POST(req: NextRequest) {
     customer_name: name,
     phone,
     address,
-    preferred_date: String(body.preferredDate || ""),
-    time_window: String(body.timeWindow || ""),
-    notes: String(body.notes || "").slice(0, 500),
+    preferred_date: preferredDate,
+    time_window: timeWindow,
+    notes,
   };
 
+  const origin =
+    req.headers.get("origin") ||
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    siteConfig.url;
+
+  // Demo mode: progress past missing Stripe keys to a confirmation page
   if (!isStripeConfigured()) {
+    const params = new URLSearchParams({
+      demo: "1",
+      plan,
+      name,
+    });
+    console.info("[checkout] demo mode booking:", metadata);
     return NextResponse.json({
       demo: true,
+      url: `${origin}/book/success?${params.toString()}`,
       message:
-        "Booking details look good. Stripe is not configured yet — add STRIPE_SECRET_KEY and price IDs (or rely on inline price_data) in .env.local to open real Checkout.",
-      received: { plan, name, email, address },
+        "Stripe keys not configured — continuing in demo confirmation mode.",
     });
   }
 
@@ -68,11 +109,6 @@ export async function POST(req: NextRequest) {
       { status: 500 },
     );
   }
-
-  const origin =
-    req.headers.get("origin") ||
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    siteConfig.url;
 
   try {
     if (plan === "one_off") {

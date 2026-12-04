@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useMemo, useState } from "react";
 import {
   PlanId,
   pricingConfig,
@@ -8,20 +8,80 @@ import {
   scopeConfig,
 } from "@/lib/config";
 
+type FieldErrors = Partial<
+  Record<
+    "name" | "email" | "phone" | "address" | "preferredDate" | "timeWindow",
+    string
+  >
+>;
+
 type Status =
   | { type: "idle" }
   | { type: "loading" }
-  | { type: "error"; message: string }
-  | { type: "demo"; message: string };
+  | { type: "error"; message: string };
+
+function todayLocalISO(): string {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function isValidEmail(value: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+function isValidPhone(value: string) {
+  const digits = value.replace(/\D/g, "");
+  return digits.length >= 10;
+}
 
 export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId }) {
   const [plan, setPlan] = useState<PlanId>(defaultPlan);
   const [status, setStatus] = useState<Status>({ type: "idle" });
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const minDate = useMemo(() => todayLocalISO(), []);
+
+  function validate(form: FormData): FieldErrors {
+    const next: FieldErrors = {};
+    const name = String(form.get("name") || "").trim();
+    const email = String(form.get("email") || "").trim();
+    const phone = String(form.get("phone") || "").trim();
+    const address = String(form.get("address") || "").trim();
+
+    if (name.length < 2) next.name = "Enter your full name.";
+    if (!isValidEmail(email)) next.email = "Enter a valid email.";
+    if (!isValidPhone(phone)) next.phone = "Enter a phone with at least 10 digits.";
+    if (address.length < 5) next.address = "Enter the full service address.";
+
+    if (plan === "one_off") {
+      const preferredDate = String(form.get("preferredDate") || "");
+      const timeWindow = String(form.get("timeWindow") || "");
+      if (!preferredDate) next.preferredDate = "Pick a preferred date.";
+      else if (preferredDate < minDate)
+        next.preferredDate = "Choose today or a future date.";
+      if (!timeWindow) next.timeWindow = "Pick a time window.";
+    }
+
+    return next;
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const formEl = e.currentTarget;
+    const form = new FormData(formEl);
+    const nextErrors = validate(form);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      setStatus({
+        type: "error",
+        message: "Fix the highlighted fields and try again.",
+      });
+      return;
+    }
+
     setStatus({ type: "loading" });
-    const form = new FormData(e.currentTarget);
 
     try {
       const res = await fetch("/api/checkout", {
@@ -42,23 +102,12 @@ export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId 
         url?: string;
         error?: string;
         demo?: boolean;
-        message?: string;
       };
 
       if (!res.ok) {
         setStatus({
           type: "error",
           message: data.error || "Could not start checkout.",
-        });
-        return;
-      }
-
-      if (data.demo) {
-        setStatus({
-          type: "demo",
-          message:
-            data.message ||
-            "Stripe keys are not configured yet. Your details were validated locally — add test keys to enable Checkout.",
         });
         return;
       }
@@ -83,75 +132,63 @@ export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId 
   return (
     <form
       onSubmit={onSubmit}
-      className="space-y-8 rounded-sm border border-line bg-surface p-6 shadow-[0_1px_0_rgba(28,40,52,0.04)] md:p-8"
+      noValidate
+      className="space-y-8 rounded-sm border border-line bg-surface p-5 shadow-[0_1px_0_rgba(28,40,52,0.04)] sm:p-6 md:p-8"
     >
       <fieldset>
         <legend className="font-[family-name:var(--font-display)] text-xl text-ink">
           Choose a plan
         </legend>
+        <p className="mt-2 text-sm text-ink-soft">
+          {pricingConfig.placeholderNotice}
+        </p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <label
-            className={`cursor-pointer border p-4 transition-colors ${
-              plan === "one_off"
-                ? "border-accent bg-mist/50"
-                : "border-line hover:border-ice"
-            }`}
-          >
-            <input
-              type="radio"
-              name="plan"
-              value="one_off"
-              checked={plan === "one_off"}
-              onChange={() => setPlan("one_off")}
-              className="sr-only"
-            />
-            <span className="block text-sm font-medium text-ink">
-              {pricingConfig.oneOff.name}
-            </span>
-            <span className="mt-1 block text-2xl text-ink">
-              from {pricingConfig.oneOff.displayFrom}
-            </span>
-            <span className="mt-2 block text-sm text-ink-soft">
-              {pricingConfig.oneOff.description}
-            </span>
-          </label>
-          <label
-            className={`cursor-pointer border p-4 transition-colors ${
-              plan === "season_sub"
-                ? "border-accent bg-mist/50"
-                : "border-line hover:border-ice"
-            }`}
-          >
-            <input
-              type="radio"
-              name="plan"
-              value="season_sub"
-              checked={plan === "season_sub"}
-              onChange={() => setPlan("season_sub")}
-              className="sr-only"
-            />
-            <span className="block text-sm font-medium text-ink">
-              {pricingConfig.subscription.name}
-            </span>
-            <span className="mt-1 block text-2xl text-ink">
-              {pricingConfig.subscription.displayPrice}
-            </span>
-            <span className="mt-2 block text-sm text-ink-soft">
-              {pricingConfig.subscription.description}
-            </span>
-          </label>
+          <PlanOption
+            active={plan === "one_off"}
+            onSelect={() => setPlan("one_off")}
+            value="one_off"
+            title={pricingConfig.oneOff.name}
+            price={`from ${pricingConfig.oneOff.displayFrom}`}
+            body={pricingConfig.oneOff.description}
+          />
+          <PlanOption
+            active={plan === "season_sub"}
+            onSelect={() => setPlan("season_sub")}
+            value="season_sub"
+            title={pricingConfig.subscription.name}
+            price={pricingConfig.subscription.displayPrice}
+            body={pricingConfig.subscription.description}
+          />
         </div>
         <p className="mt-3 text-sm text-ink-soft">{selected.note}</p>
+        {plan === "season_sub" ? (
+          <ul className="mt-3 space-y-1.5 text-sm text-ink-soft">
+            {pricingConfig.subscription.includes.map((item) => (
+              <li key={item}>· {item}</li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-ink-soft">
+            Typical range: {pricingConfig.oneOff.displayRange}
+          </p>
+        )}
       </fieldset>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Full name" name="name" required autoComplete="name" />
+        <Field
+          label="Full name"
+          name="name"
+          required
+          autoComplete="name"
+          error={errors.name}
+        />
         <Field
           label="Email"
           name="email"
           type="email"
           required
           autoComplete="email"
+          error={errors.email}
         />
         <Field
           label="Phone"
@@ -159,6 +196,7 @@ export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId 
           type="tel"
           required
           autoComplete="tel"
+          error={errors.phone}
         />
         <Field
           label="Service address"
@@ -166,6 +204,8 @@ export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId 
           required
           autoComplete="street-address"
           className="sm:col-span-2"
+          error={errors.address}
+          hint={`Confirm you’re in range — ${serviceConfig.areaLabel}.`}
         />
         {plan === "one_off" ? (
           <>
@@ -174,6 +214,8 @@ export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId 
               name="preferredDate"
               type="date"
               required
+              min={minDate}
+              error={errors.preferredDate}
             />
             <div>
               <label
@@ -186,14 +228,23 @@ export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId 
                 id="timeWindow"
                 name="timeWindow"
                 required
-                className="w-full border border-line bg-snow px-3 py-2.5 text-ink outline-none focus:border-accent"
+                className={`w-full border bg-snow px-3 py-2.5 text-ink outline-none focus:border-accent ${
+                  errors.timeWindow ? "border-red-500" : "border-line"
+                }`}
+                defaultValue=""
               >
+                <option value="" disabled>
+                  Select a window
+                </option>
                 {serviceConfig.timeWindows.map((w) => (
                   <option key={w.id} value={w.id}>
                     {w.label} ({w.hint})
                   </option>
                 ))}
               </select>
+              {errors.timeWindow ? (
+                <p className="mt-1 text-xs text-red-700">{errors.timeWindow}</p>
+              ) : null}
             </div>
           </>
         ) : null}
@@ -206,6 +257,7 @@ export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId 
             name="notes"
             rows={4}
             className="w-full border border-line bg-snow px-3 py-2.5 text-ink outline-none focus:border-accent"
+            placeholder="Front walk + steps + small deck. Side gate code 1234. Dog in backyard."
           />
         </div>
       </div>
@@ -214,7 +266,19 @@ export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId 
         <p>{scopeConfig.honesty}</p>
         <p className="mt-2">
           Area: {serviceConfig.areaLabel}. Min lead time for one-offs: about{" "}
-          {serviceConfig.minLeadHours} hours. Times in {serviceConfig.timezone}.
+          {serviceConfig.minLeadHours} hours. Times in{" "}
+          {serviceConfig.timezoneLabel}.
+        </p>
+        <p className="mt-2 text-xs">
+          By continuing you agree to the{" "}
+          <a href="/terms" className="text-accent hover:text-accent-deep">
+            terms
+          </a>{" "}
+          and{" "}
+          <a href="/privacy" className="text-accent hover:text-accent-deep">
+            privacy policy
+          </a>
+          .
         </p>
       </div>
 
@@ -235,15 +299,43 @@ export function BookingForm({ defaultPlan = "one_off" }: { defaultPlan?: PlanId 
           {status.message}
         </p>
       ) : null}
-      {status.type === "demo" ? (
-        <p
-          className="border border-ice bg-mist/40 px-4 py-3 text-sm text-ink"
-          role="status"
-        >
-          {status.message}
-        </p>
-      ) : null}
     </form>
+  );
+}
+
+function PlanOption({
+  active,
+  onSelect,
+  value,
+  title,
+  price,
+  body,
+}: {
+  active: boolean;
+  onSelect: () => void;
+  value: PlanId;
+  title: string;
+  price: string;
+  body: string;
+}) {
+  return (
+    <label
+      className={`cursor-pointer border p-4 transition-colors ${
+        active ? "border-accent bg-mist/50" : "border-line hover:border-ice"
+      }`}
+    >
+      <input
+        type="radio"
+        name="plan"
+        value={value}
+        checked={active}
+        onChange={onSelect}
+        className="sr-only"
+      />
+      <span className="block text-sm font-medium text-ink">{title}</span>
+      <span className="mt-1 block text-2xl text-ink">{price}</span>
+      <span className="mt-2 block text-sm text-ink-soft">{body}</span>
+    </label>
   );
 }
 
@@ -254,6 +346,9 @@ function Field({
   required,
   autoComplete,
   className = "",
+  error,
+  hint,
+  min,
 }: {
   label: string;
   name: string;
@@ -261,6 +356,9 @@ function Field({
   required?: boolean;
   autoComplete?: string;
   className?: string;
+  error?: string;
+  hint?: string;
+  min?: string;
 }) {
   return (
     <div className={className}>
@@ -273,8 +371,16 @@ function Field({
         type={type}
         required={required}
         autoComplete={autoComplete}
-        className="w-full border border-line bg-snow px-3 py-2.5 text-ink outline-none focus:border-accent"
+        min={min}
+        aria-invalid={Boolean(error)}
+        className={`w-full border bg-snow px-3 py-2.5 text-ink outline-none focus:border-accent ${
+          error ? "border-red-500" : "border-line"
+        }`}
       />
+      {error ? <p className="mt-1 text-xs text-red-700">{error}</p> : null}
+      {!error && hint ? (
+        <p className="mt-1 text-xs text-ink-soft">{hint}</p>
+      ) : null}
     </div>
   );
 }

@@ -26,15 +26,17 @@ export async function POST(req: NextRequest) {
   const phone = String(body.phone || "").trim();
   const message = String(body.message || "").trim();
 
-  if (!name || !email || !message) {
-    return NextResponse.json(
-      { error: "Name, email, and message are required." },
-      { status: 400 },
-    );
+  if (!name || name.length < 2) {
+    return NextResponse.json({ error: "Enter your name." }, { status: 400 });
   }
-
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: "Enter a valid email." }, { status: 400 });
+  }
+  if (!message || message.length < 10) {
+    return NextResponse.json(
+      { error: "Add a bit more detail in your message." },
+      { status: 400 },
+    );
   }
 
   const payload = {
@@ -93,12 +95,16 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Stub path when no email provider is configured
-  console.info("[contact] stub intake (no RESEND_API_KEY / CONTACT_FROM_EMAIL):", payload);
+  // Demo / stub path when no email provider is configured — still succeeds end-to-end
+  console.info(
+    "[contact] demo intake (no RESEND_API_KEY / CONTACT_FROM_EMAIL):",
+    payload,
+  );
 
   return NextResponse.json({
+    demo: true,
     message:
-      "Thanks — your message was received locally. Email delivery is not connected yet (add RESEND_API_KEY + CONTACT_FROM_EMAIL). For now, use the contact email on this page if you need a guaranteed reply.",
+      "Thanks — message received in demo mode. Email delivery isn’t connected yet (add RESEND_API_KEY + CONTACT_FROM_EMAIL). For a guaranteed reply now, email the address listed on this page.",
   });
 }
 

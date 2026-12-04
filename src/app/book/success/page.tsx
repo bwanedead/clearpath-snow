@@ -1,20 +1,57 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { siteConfig } from "@/lib/config";
+import { pricingConfig, siteConfig } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Booking confirmed",
 };
 
 type Props = {
-  searchParams: Promise<{ session_id?: string }>;
+  searchParams: Promise<{
+    session_id?: string;
+    demo?: string;
+    plan?: string;
+    name?: string;
+  }>;
 };
 
 async function SuccessDetails({ searchParams }: Props) {
-  const { session_id: sessionId } = await searchParams;
-  if (!sessionId) return null;
-  return <p className="mt-4 text-xs text-ink-soft">Reference: {sessionId}</p>;
+  const params = await searchParams;
+  const isDemo = params.demo === "1";
+  const planLabel =
+    params.plan === "season_sub"
+      ? pricingConfig.subscription.name
+      : pricingConfig.oneOff.name;
+
+  return (
+    <div className="mt-6 space-y-4">
+      {isDemo ? (
+        <p
+          className="border border-ice bg-mist/50 px-4 py-3 text-sm text-ink"
+          role="status"
+        >
+          Demo mode: Stripe keys are not configured, so checkout was skipped.
+          Your booking details were validated and this confirmation page is
+          shown so you can walk the full flow. Add{" "}
+          <code className="text-xs">STRIPE_SECRET_KEY</code> in{" "}
+          <code className="text-xs">.env.local</code> for real Checkout.
+        </p>
+      ) : null}
+      {params.name ? (
+        <p className="text-ink-soft">
+          Thanks{params.name ? `, ${params.name}` : ""}. Plan: {planLabel}.
+        </p>
+      ) : (
+        <p className="text-ink-soft">Plan confirmed: {planLabel}.</p>
+      )}
+      {params.session_id ? (
+        <p className="text-xs text-ink-soft">
+          Stripe reference: {params.session_id}
+        </p>
+      ) : null}
+    </div>
+  );
 }
 
 export default function BookSuccessPage(props: Props) {
@@ -41,6 +78,12 @@ export default function BookSuccessPage(props: Props) {
             className="bg-accent px-5 py-3 text-sm font-medium text-white hover:bg-accent-deep"
           >
             Back home
+          </Link>
+          <Link
+            href="/faq"
+            className="border border-line px-5 py-3 text-sm font-medium text-ink hover:bg-mist"
+          >
+            FAQ
           </Link>
           <Link
             href="/contact"
