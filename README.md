@@ -1,8 +1,8 @@
-# Clearpath — snow removal by Ryan Betts
+# Clears — snow removal by Ryan Betts
 
 Solo shovel snow clearing site: marketing pages, booking/subscription UI, Stripe Checkout, contact intake, FAQ, and legal placeholders.
 
-Temporary brand name **Clearpath** — rename in `src/lib/config.ts` when you lock the final name.
+**Brand:** Clears · **Site:** [https://clears.now](https://clears.now)
 
 ## Stack
 
@@ -45,7 +45,7 @@ Copy `.env.example` → `.env.local`. Placeholders only — never commit live se
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Canonical site URL for Checkout redirects + sitemap |
+| `NEXT_PUBLIC_SITE_URL` | Canonical site URL (`https://clears.now`) for Checkout redirects + sitemap |
 | `CONTACT_EMAIL` | Public contact + form destination |
 | `CONTACT_PHONE` | Optional phone on contact page |
 | `STRIPE_SECRET_KEY` | Stripe secret (test key for local) |
@@ -60,12 +60,10 @@ Copy `.env.example` → `.env.local`. Placeholders only — never commit live se
 
 ## What’s left for go-live
 
-- Final business name (Clearpath is temporary)
 - Exact service city / area copy in `serviceConfig`
 - Real pricing amounts (and Stripe Prices if using Price IDs)
 - Stripe live keys + webhook fulfillment
-- Resend (or other) email for contact
-- Domain + hosting
+- Resend (or other) email for contact (`hello@clears.now`)
 - Facebook / Meta ads once the domain is live
 
 ## Key files

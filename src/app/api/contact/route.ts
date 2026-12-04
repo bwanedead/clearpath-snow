@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
           from,
           to: [siteConfig.contactEmail],
           reply_to: email,
-          subject: `Clearpath contact from ${name}`,
+          subject: `Clears contact from ${name}`,
           text: [
             `Name: ${name}`,
             `Email: ${email}`,

@@ -80,10 +80,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-5 text-xs text-ink-soft md:flex-row md:items-center md:justify-between md:px-8">
-          <p>
-            © 2026 {siteConfig.brandName}. Temporary brand — rename in config
-            when ready.
-          </p>
+          <p>© 2026 {siteConfig.brandName}. Operated by {siteConfig.ownerName}.</p>
           <p>Solo shovel clearing · Online booking</p>
         </div>
       </div>

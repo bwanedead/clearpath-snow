@@ -28,7 +28,7 @@ export default function TermsPage() {
           The service
         </h2>
         <p>
-          Clearpath provides residential hand snow clearing (shovel) for decks,
+          Clears provides residential hand snow clearing (shovel) for decks,
           porches, sidewalks, walkways, and steps as described on the{" "}
           <Link href="/services" className="text-accent hover:text-accent-deep">
             services

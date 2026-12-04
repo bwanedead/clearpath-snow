@@ -1,18 +1,17 @@
 /**
  * Business configuration — edit these values before going live.
- * Temporary brand "Clearpath" is renameable; swap brandName when decided.
  */
 
 export const siteConfig = {
-  brandName: "Clearpath",
+  brandName: "Clears",
   ownerName: "Ryan Betts",
   tagline: "Careful shovel work for decks, walks, and steps.",
   description:
     "Solo snow removal by shovel — decks, porches, sidewalks, walkways, and steps. Book a one-time clear or subscribe for the season. Online booking with secure checkout.",
-  contactEmail: process.env.CONTACT_EMAIL || "hello@clearpath.example",
+  contactEmail: process.env.CONTACT_EMAIL || "hello@clears.now",
   phone: process.env.CONTACT_PHONE || "",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-  legalEntity: "Clearpath (operated by Ryan Betts)",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://clears.now",
+  legalEntity: "Clears (operated by Ryan Betts)",
   /** Shown in UI as placeholder until city is confirmed */
   cityPlaceholder: "your local metro",
 } as const;
@@ -117,7 +116,7 @@ export const faqItems = [
   },
   {
     q: "Is this a big company with trucks?",
-    a: "No. Clearpath is Ryan Betts with a shovel and careful work. That honesty is the point: you know who is coming, and you’re not paying for a fake fleet photo.",
+    a: "No. Clears is Ryan Betts with a shovel and careful work. That honesty is the point: you know who is coming, and you’re not paying for a fake fleet photo.",
   },
   {
     q: "One-time vs subscription — which should I pick?",
