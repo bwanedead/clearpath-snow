@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Clearpath — snow removal by Ryan Betts
 
-## Getting Started
+Solo shovel snow clearing site: marketing pages, booking/subscription UI, and Stripe Checkout.
 
-First, run the development server:
+Temporary brand name **Clearpath** — rename in `src/lib/config.ts` when you lock the final name.
+
+## Stack
+
+- Next.js (App Router) + TypeScript + Tailwind CSS
+- Stripe Checkout (one-time payment + subscription)
+- Optional Resend for contact email
+
+## Run locally
 
 ```bash
+npm install
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build   # production build
+npm start       # serve production build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment
 
-## Learn More
+Copy `.env.example` → `.env.local`. Placeholders only — never commit live secrets.
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Canonical site URL for Checkout redirects |
+| `CONTACT_EMAIL` | Public contact + form destination |
+| `CONTACT_PHONE` | Optional phone on contact page |
+| `STRIPE_SECRET_KEY` | Stripe secret (test key for local) |
+| `STRIPE_PRICE_ONE_OFF` | Optional Dashboard price ID for one-offs |
+| `STRIPE_PRICE_SUBSCRIPTION` | Optional Dashboard price ID for season sub |
+| `RESEND_API_KEY` / `CONTACT_FROM_EMAIL` | Optional email send for contact form |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Without Stripe keys, `/api/checkout` validates the booking form and returns a clear demo stub (no charge). Without Resend, contact messages are logged server-side with a TODO-style response.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## What’s implemented
 
-## Deploy on Vercel
+- Home, Services & pricing, How it works, Contact, Book (+ success)
+- Service scope, honest positioning, placeholder pricing
+- Service-area / schedule constraints in `src/lib/config.ts`
+- Stripe Checkout session creation (payment + subscription modes)
+- Contact API with Resend path or stub
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## What’s stubbed / left for go-live
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Business name** — Clearpath is temporary
+- **Service city / exact area** — edit `serviceConfig` in `src/lib/config.ts`
+- **Real pricing** — edit `pricingConfig` (and Stripe Prices if you use Price IDs)
+- **Stripe live keys** + webhook fulfillment (email Ryan, calendar hold, etc.)
+- **Email provider** — Resend (or swap provider) for reliable contact delivery
+- **Domain + hosting** (Vercel is a natural fit)
+- **Facebook / Meta ads** creative and pixel once the domain is live
+- Optional: address geofencing, calendar sync, customer portal for subscriptions
+
+## Key files
+
+- `src/lib/config.ts` — brand, area, scope, pricing
+- `src/app/api/checkout/route.ts` — Stripe Checkout
+- `src/app/api/contact/route.ts` — contact intake
+- `src/components/BookingForm.tsx` — booking UI

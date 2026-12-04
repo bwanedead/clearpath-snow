@@ -1,69 +1,174 @@
 import Image from "next/image";
+import Link from "next/link";
+import {
+  pricingConfig,
+  scopeConfig,
+  serviceConfig,
+  siteConfig,
+} from "@/lib/config";
 
-export default function Home() {
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <>
+      <section className="relative min-h-[100svh] overflow-hidden">
         <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
+          src="https://images.unsplash.com/photo-1483664852095-d6cc6870702d?auto=format&fit=crop&w=2400&q=80"
+          alt="Fresh snow covering a quiet residential street and walkways"
+          fill
           priority
+          sizes="100vw"
+          className="animate-hero-media object-cover object-center"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+        <div
+          className="absolute inset-0 bg-gradient-to-r from-[rgba(20,32,44,0.78)] via-[rgba(20,32,44,0.48)] to-[rgba(20,32,44,0.22)]"
+          aria-hidden
+        />
+        <div
+          className="absolute inset-0 bg-gradient-to-t from-[rgba(20,32,44,0.55)] via-transparent to-[rgba(20,32,44,0.25)]"
+          aria-hidden
+        />
+
+        <div className="relative mx-auto flex min-h-[100svh] max-w-6xl flex-col justify-end px-5 pb-16 pt-28 md:justify-center md:px-8 md:pb-24 md:pt-20">
+          <p className="animate-fade-up font-[family-name:var(--font-display)] text-5xl leading-none tracking-tight text-white sm:text-6xl md:text-7xl lg:text-8xl">
+            {siteConfig.brandName}
           </p>
+          <h1 className="animate-fade-up-delay mt-5 max-w-xl text-2xl font-medium leading-snug text-white sm:text-3xl md:text-4xl">
+            Walkable paths. Careful shovel work.
+          </h1>
+          <p className="animate-fade-up-delay-2 mt-4 max-w-md text-base leading-relaxed text-white/85 md:text-lg">
+            {siteConfig.tagline}
+          </p>
+          <div className="animate-fade-up-delay-2 mt-8 flex flex-wrap gap-3">
+            <Link
+              href="/book"
+              className="bg-white px-5 py-3 text-sm font-medium text-ink transition-colors hover:bg-mist"
+            >
+              Book a clear
+            </Link>
+            <Link
+              href="/services"
+              className="border border-white/45 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-white/10"
+            >
+              Services & pricing
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <section className="border-b border-line bg-snow">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-2 md:px-8 md:py-24">
+          <div>
+            <h2 className="font-[family-name:var(--font-display)] text-3xl text-ink md:text-4xl">
+              What gets shoveled
+            </h2>
+            <p className="mt-3 max-w-md text-ink-soft">
+              Anything a person with a shovel can do well — residential and
+              careful, not a plow route.
+            </p>
+          </div>
+          <ul className="space-y-3 text-ink">
+            {scopeConfig.included.map((item) => (
+              <li
+                key={item}
+                className="border-b border-line pb-3 text-base md:text-lg"
+              >
+                {item}
+              </li>
+            ))}
+          </ul>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="bg-gradient-to-b from-mist/80 to-snow">
+        <div className="mx-auto max-w-6xl px-5 py-16 md:px-8 md:py-24">
+          <h2 className="font-[family-name:var(--font-display)] text-3xl text-ink md:text-4xl">
+            Two simple ways to book
+          </h2>
+          <p className="mt-3 max-w-xl text-ink-soft">
+            One visit when you need it, or a season subscription for priority
+            after storms.
+          </p>
+          <div className="mt-10 grid gap-8 md:grid-cols-2">
+            <div className="border-t-2 border-accent pt-6">
+              <p className="text-sm font-medium uppercase tracking-[0.12em] text-ink-soft">
+                One-time
+              </p>
+              <p className="mt-2 font-[family-name:var(--font-display)] text-4xl text-ink">
+                from {pricingConfig.oneOff.displayFrom}
+              </p>
+              <p className="mt-3 text-ink-soft">
+                {pricingConfig.oneOff.description}
+              </p>
+              <Link
+                href="/book"
+                className="mt-6 inline-block text-sm font-medium text-accent hover:text-accent-deep"
+              >
+                Book one clear →
+              </Link>
+            </div>
+            <div className="border-t-2 border-glacier pt-6">
+              <p className="text-sm font-medium uppercase tracking-[0.12em] text-ink-soft">
+                Season
+              </p>
+              <p className="mt-2 font-[family-name:var(--font-display)] text-4xl text-ink">
+                {pricingConfig.subscription.displayPrice}
+              </p>
+              <p className="mt-3 text-ink-soft">
+                {pricingConfig.subscription.description}
+              </p>
+              <Link
+                href="/book?plan=season_sub"
+                className="mt-6 inline-block text-sm font-medium text-accent hover:text-accent-deep"
+              >
+                Start subscription →
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-line bg-surface">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-[1.2fr_1fr] md:px-8 md:py-20">
+          <div>
+            <h2 className="font-[family-name:var(--font-display)] text-3xl text-ink">
+              Honest about the work
+            </h2>
+            <p className="mt-4 max-w-lg text-lg leading-relaxed text-ink-soft">
+              {scopeConfig.honesty}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-medium uppercase tracking-[0.14em] text-ink-soft">
+              Not yet
+            </p>
+            <ul className="mt-4 space-y-2 text-ink-soft">
+              {scopeConfig.notYet.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-snow">
+        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-16 md:flex-row md:items-end md:justify-between md:px-8 md:py-20">
+          <div>
+            <h2 className="font-[family-name:var(--font-display)] text-3xl text-ink md:text-4xl">
+              Ready when the snow lands
+            </h2>
+            <p className="mt-3 max-w-md text-ink-soft">
+              {serviceConfig.areaLabel}. Online booking with secure checkout.
+              Questions welcome before you pay.
+            </p>
+          </div>
+          <Link
+            href="/book"
+            className="bg-accent px-6 py-3.5 text-center text-sm font-medium text-white transition-colors hover:bg-accent-deep"
+          >
+            Book with {siteConfig.ownerName.split(" ")[0]}
+          </Link>
+        </div>
+      </section>
+    </>
   );
 }
